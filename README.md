@@ -37,6 +37,12 @@ The application expects pre-trained models in the `models/` directory:
 - **SVM**: `models/svm_model.joblib` (Includes HOG + Scaler pipeline)
 - **CNN**: `models/model.h5` (Keras/TensorFlow model file)
 
+> Note: The model files are not stored in this repository due to file size and versioning constraints.
+> Download the models from Google Drive and place them into the `models/` folder before running the app.
+
+Google Drive link:
+https://drive.google.com/drive/folders/1Is-OsmdJAk0SgBsBZ0HubsvOVKwCGzt4?usp=sharing
+
 ### 3. Launching the Platform
 Run the Flask development server:
 
@@ -49,7 +55,7 @@ Access the dashboard at `http://localhost:5000`.
 
 ```text
 ├── app.py                  # Core backend with dual-model routing & report engine
-├── models/
+├── models/                # Not included in repo; download models from Google Drive and place them here
 │   ├── svm_model.joblib    # Classical ML engine
 │   └── model.h5            # Deep Learning engine
 ├── reports/                # Local storage for saved patient JSON reports

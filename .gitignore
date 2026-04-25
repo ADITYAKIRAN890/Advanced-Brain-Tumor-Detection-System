@@ -1,3 +1,6 @@
+# Ignore model files locally and prevent accidental commits
+models/
+
 # Python cache files
 __pycache__/
 *.pyc

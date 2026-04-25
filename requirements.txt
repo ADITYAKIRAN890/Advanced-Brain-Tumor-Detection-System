@@ -1,0 +1,10 @@
+Flask==3.0.0
+scikit-learn
+scikit-image
+opencv-python-headless
+numpy
+joblib
+werkzeug
+Pillow
+deep-translator
+tensorflow

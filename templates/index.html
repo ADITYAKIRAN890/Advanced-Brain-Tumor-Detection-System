@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRI Diagnostics Core</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-wrapper">
+        <header class="app-navbar">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+                <span>NeuroDiag Wizard</span>
+            </div>
+            <div class="nav-links">
+                <span class="active">Analysis</span>
+                <span>History</span>
+                <div class="user-avatar" id="user-avatar-btn">Dr. A</div>
+                
+                <!-- User Dropdown -->
+                <div class="user-dropdown hidden" id="user-dropdown">
+                    <div class="user-dropdown-header">
+                        <div class="user-avatar-large">DA</div>
+                        <div>
+                            <div class="user-name" id="display-username">Dr. Admin</div>
+                            <div class="user-email">admin@neurodiag.local</div>
+                        </div>
+                    </div>
+                    <div class="settings-divider"></div>
+                    <button class="settings-item" onclick="alert('Profile settings coming soon.')">
+                        <span>Profile Settings</span>
+                    </button>
+                    <button class="settings-item" id="logout-btn">
+                        <span style="color:var(--error-text)">Log Out</span>
+                    </button>
+                </div>
+                
+                <!-- Hamburger Menu -->
+                <button class="hamburger-btn" id="hamburger-btn" title="Settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+
+                <!-- Settings Dropdown -->
+                <div class="settings-dropdown hidden" id="settings-dropdown">
+                    <div class="settings-section">
+                        <div class="theme-toggle-group">
+                            <button class="theme-btn active" data-theme="system" title="System">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                                System
+                            </button>
+                            <button class="theme-btn" data-theme="light" title="Light">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                                Light
+                            </button>
+                            <button class="theme-btn" data-theme="dark" title="Dark">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                                Dark
+                            </button>
+                        </div>
+                    </div>
+                    <div class="settings-divider"></div>
+                    <button class="settings-item" onclick="location.reload()">
+                        <span>Rerun</span><span class="shortcut">R</span>
+                    </button>
+                    <button class="settings-item" id="auto-rerun-btn">
+                        <span>Auto rerun</span>
+                        <div class="toggle-switch" id="auto-rerun-toggle"><div class="toggle-knob"></div></div>
+                    </button>
+                    <button class="settings-item" onclick="resetForm()">
+                        <span>Clear cache</span><span class="shortcut">C</span>
+                    </button>
+                    <div class="settings-divider"></div>
+                    <button class="settings-item" onclick="window.print()">
+                        <span>Print</span>
+                    </button>
+                    <button class="settings-item" id="record-screen-btn">
+                        <span>Record screen</span>
+                    </button>
+                    <div class="settings-divider"></div>
+                    <div class="settings-footer">NeuroDiag Wizard v1.0.0</div>
+                </div>
+            </div>
+        </header>
+
+        <main class="wizard-container">
+            <!-- WIZARD STEP 1: SETUP -->
+            <div class="wizard-card" id="wizard-step-1">
+                <div class="card-header">
+                    <h2>New Patient Analysis</h2>
+                    <p>Enter patient metadata and configure AI diagnostics parameters.</p>
+                </div>
+                
+                <form id="prediction-form" class="wizard-form">
+                    
+                    <div class="form-section">
+                        <h3>Configuration</h3>
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label for="preset-language">Clinical Report Language</label>
+                                <select id="preset-language">
+                                    <option value="English" selected>English</option>
+                                    <option value="Hindi">Hindi</option>
+                                    <option value="Bengali">Bengali</option>
+                                    <option value="Telugu">Telugu</option>
+                                    <option value="Marathi">Marathi</option>
+                                    <option value="Tamil">Tamil</option>
+                                    <option value="Urdu">Urdu</option>
+                                    <option value="Gujarati">Gujarati</option>
+                                    <option value="Kannada">Kannada</option>
+                                    <option value="Odia">Odia</option>
+                                    <option value="Malayalam">Malayalam</option>
+                                    <option value="Punjabi">Punjabi</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label for="model-pipeline">Model Pipeline</label>
+                                <select id="model-pipeline" name="model_pipeline">
+                                    <option value="svm" selected>Support Vector Machine (HOG Features)</option>
+                                    <option value="cnn">Convolutional Neural Network (Transfer Learning)</option>
+                                </select>
+                            </div>
+                            <div class="input-group align-checkbox">
+                                <input type="checkbox" id="seg-toggle" checked>
+                                <label for="seg-toggle">Enable Saliency Subroutines</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="divider">
+
+                    <div class="form-section">
+                        <h3>Patient Metadata</h3>
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label for="patientName">Patient Name</label>
+                                <input type="text" id="patientName" name="patientName" placeholder="Enter patient full name" required>
+                            </div>
+                        </div>
+                        <div class="form-row triplet">
+                            <div class="input-group">
+                                <label for="patientAge">Age</label>
+                                <input type="number" id="patientAge" name="patientAge" value="45" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="patientGender">Gender</label>
+                                <select id="patientGender" name="patientGender">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="symptoms">Primary Symptoms</label>
+                                <select id="symptoms" name="symptoms">
+                                    <option value="Headaches">Headaches</option>
+                                    <option value="Seizures">Seizures</option>
+                                    <option value="Vision Loss">Vision Loss</option>
+                                    <option value="Memory Loss">Memory Loss</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Upload File</h3>
+                        <div class="upload-area" id="file-upload-box">
+                            <div class="upload-content">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline>
+                                </svg>
+                                <p class="primary-text" id="file-name-display">Drop MRI scan here</p>
+                                <p class="secondary-text">Supported formats: JPG, PNG, JPEG</p>
+                                <button type="button" class="btn-outline" onclick="document.getElementById('mri_image').click()">Select File</button>
+                            </div>
+                            <input type="file" id="mri_image" name="mri_image" accept=".jpg, .jpeg, .png" required hidden>
+                            <img id="image-preview" class="hidden">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary btn-large" id="analyze-btn">
+                            Initiate Automated Diagnostic
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+
+            <!-- WIZARD STEP 2: RESULTS -->
+            <div class="wizard-card hidden" id="wizard-step-2">
+                <div class="card-header result-header">
+                    <div>
+                        <h2>Diagnostic Dashboard</h2>
+                        <p>Analysis completed seamlessly. Review clinical data below.</p>
+                    </div>
+                    <button class="btn-outline" onclick="resetForm()">New Patient Analysis</button>
+                </div>
+                
+                <div class="result-body">
+                    <!-- Patient Info Card -->
+                    <div class="patient-info-card">
+                        <div class="patient-avatar-ring" id="res-patient-initials">?</div>
+                        <div class="patient-details">
+                            <div class="patient-name" id="res-patient-name">Patient Name</div>
+                            <div class="patient-meta" id="res-patient-meta">45 yrs • Male • Headaches</div>
+                        </div>
+                    </div>
+
+                    <!-- Classification Banner -->
+                    <div class="classification-alert success">
+                        <div class="icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        </div>
+                        <div class="text" id="res-classification-text">
+                            Classification: <strong>Meningioma</strong> • SVM Pipeline
+                        </div>
+                    </div>
+
+                    <div class="visuals-metrics-split">
+                        <!-- Imagery -->
+                        <div class="imaging-panel">
+                            <h4>Primary Sequence</h4>
+                            <div class="main-image-wrapper">
+                                <img id="res-image-original" src="" alt="Analyzed Scans">
+                            </div>
+                        </div>
+
+                        <!-- Metrics -->
+                        <div class="metrics-panel">
+                            <h4>Class Probabilities</h4>
+                            <table class="prob-table">
+                                <tbody id="prob-tbody">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- NLP Report Box -->
+                    <div class="nlp-report-container hidden" id="nlp-report-box">
+                        <!-- Automated narrative injects here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- WIZARD STEP 3: HISTORY -->
+            <div class="wizard-card hidden" id="wizard-step-3">
+                <div class="card-header result-header">
+                    <div>
+                        <h2>Report History</h2>
+                        <p>Previously analyzed diagnostic reports stored locally.</p>
+                    </div>
+                    <button class="btn-outline" onclick="showStep('wizard-step-1')">Back to Analysis</button>
+                </div>
+                
+                <div id="history-list">
+                    <div class="history-empty" id="history-empty">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        <p>No previously saved reports found.</p>
+                    </div>
+                    <!-- Dynamic history cards inject here -->
+                </div>
+            </div>
+
+            <!-- WIZARD STEP 4: VIEW SINGLE REPORT -->
+            <div class="wizard-card hidden" id="wizard-step-4">
+                <div class="card-header result-header">
+                    <div>
+                        <h2>Saved Report</h2>
+                        <p id="saved-report-timestamp"></p>
+                    </div>
+                    <button class="btn-outline" onclick="loadHistory()">Back to History</button>
+                </div>
+                <div class="result-body">
+                    <!-- Patient Info Card -->
+                    <div class="patient-info-card">
+                        <div class="patient-avatar-ring" id="saved-patient-initials">?</div>
+                        <div class="patient-details">
+                            <div class="patient-name" id="saved-patient-name">Patient Name</div>
+                            <div class="patient-meta" id="saved-patient-meta">45 yrs • Male • Headaches</div>
+                        </div>
+                    </div>
+
+                    <div class="classification-alert success">
+                        <div class="icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        </div>
+                        <div class="text" id="saved-classification-text"></div>
+                    </div>
+                    <div class="visuals-metrics-split">
+                        <div class="imaging-panel">
+                            <h4>Primary Sequence</h4>
+                            <div class="main-image-wrapper">
+                                <img id="saved-image" src="" alt="Saved MRI">
+                            </div>
+                        </div>
+                        <div class="metrics-panel">
+                            <h4>Class Probabilities</h4>
+                            <table class="prob-table">
+                                <tbody id="saved-prob-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="nlp-report-container" id="saved-nlp-report"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <!-- Login Overlay -->
+    <div class="login-overlay hidden" id="login-overlay">
+        <div class="login-card">
+            <div class="login-logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--primary-blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+                <h2>NeuroDiag Wizard</h2>
+            </div>
+            <p class="login-subtitle">Sign in to access the diagnostic platform</p>
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" placeholder="Enter username" value="admin" required>
+                </div>
+                <div class="input-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter password" value="admin" required>
+                </div>
+                <button type="submit" class="btn-primary btn-large">Sign In</button>
+                <p class="login-hint">Demo credentials: admin / admin</p>
+            </form>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

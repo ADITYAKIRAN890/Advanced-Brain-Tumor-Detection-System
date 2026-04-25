@@ -1,0 +1,14 @@
+# Ignore large model files
+models/model.h5
+models/svm_model.joblib
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Environment files
+env/
+venv/
+
+# VS Code settings
+.vscode/
